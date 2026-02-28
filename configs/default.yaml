@@ -1,0 +1,59 @@
+# DivCom Default Configuration
+# Override via CLI: python scripts/run_pipeline.py --config configs/default.yaml --pruning.p0 0.1
+
+seed: 42
+device: "cuda"  # "cuda" or "cpu"
+
+model:
+  type: resnet
+  depth: 50
+  num_classes: 10
+  pretrained: true
+
+data:
+  dataset: cifar10
+  root: ./data
+  batch_size: 128
+  num_workers: 4
+
+divergence:
+  epsilon: 1.0e-8
+  aggregation: mean  # mean | max | per_sample
+
+pruning:
+  enabled: true
+  p0: 0.05
+  T: 10
+  alpha: 1.5
+  max_accuracy_drop: 1.0
+  finetune_epochs: 5
+  finetune_lr: 1.0e-4
+
+distillation:
+  enabled: true
+  tau: 4.0
+  alpha0: 1.0
+  beta0: 1.0
+  gamma0: 1.0
+  epochs: 50
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  lambda_transition: 0.1
+
+quantization:
+  enabled: true
+  target_bits: 6
+  b_min: 2
+  b_max: 8
+  calibration_samples: 256
+
+pipeline:
+  stages: ["pruning", "distillation", "quantization"]
+  output_dir: ./outputs
+  log_dir: ./logs
+  save_intermediate: true
+
+training:
+  mixed_precision: true
+  gradient_clip: 1.0
+  early_stopping_patience: 10
